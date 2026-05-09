@@ -61,6 +61,7 @@ type Arg struct {
 	Name        string         `yaml:"name"`
 	Description string         `yaml:"description"`
 	Type        string         `yaml:"type,omitempty"`
+	Nullable    bool           `yaml:"nullable,omitempty"`
 	Required    bool           `yaml:"required,omitempty"`
 	Default     any            `yaml:"default,omitempty"`
 	Enum        []any          `yaml:"enum,omitempty"`
