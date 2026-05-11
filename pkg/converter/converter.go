@@ -345,11 +345,6 @@ func (c *Converter) convertParameters(parameters openapi3.Parameters) ([]models.
 			// Set the type based on the schema type
 			arg.Type = schema.Type
 
-			// Handle nullable
-			if schema.Nullable {
-				arg.Nullable = true
-			}
-
 			// Handle default value
 			if schema.Default != nil {
 				arg.Default = schema.Default
@@ -414,21 +409,6 @@ func (c *Converter) convertRequestBody(requestBodyRef *openapi3.RequestBodyRef) 
 
 		schema := mediaType.Schema.Value
 
-		// Check for multipart/form-data with binary file uploads - not supported by MCP
-		if strings.Contains(contentType, "multipart/form-data") {
-			if schema.Type == "object" {
-				for propName, propRef := range schema.Properties {
-					if propRef.Value == nil {
-						continue
-					}
-					if propRef.Value.Format == "binary" ||
-						(propRef.Value.Type == "array" && propRef.Value.Items != nil && propRef.Value.Items.Value != nil && propRef.Value.Items.Value.Format == "binary") {
-						return nil, fmt.Errorf("multipart/form-data with binary file upload (field %q) is not supported: MCP server cannot handle file uploads", propName)
-					}
-				}
-			}
-		}
-
 		// For JSON and form content types, convert the schema to arguments
 		if strings.Contains(contentType, "application/json") ||
 			strings.Contains(contentType, "application/x-www-form-urlencoded") {
@@ -444,10 +424,6 @@ func (c *Converter) convertRequestBody(requestBodyRef *openapi3.RequestBodyRef) 
 				}
 
 				// Handle nullable
-				if schema.Nullable {
-					arg.Nullable = true
-				}
-
 				// Handle default value
 				if schema.Default != nil {
 					arg.Default = schema.Default
@@ -486,11 +462,6 @@ func (c *Converter) convertRequestBody(requestBodyRef *openapi3.RequestBodyRef) 
 						Type:        propRef.Value.Type,
 						Required:    contains(schema.Required, propName),
 						Position:    "body", // Set position to "body" for request body parameters
-					}
-
-					// Handle nullable
-					if propRef.Value.Nullable {
-						arg.Nullable = true
 					}
 
 					// Handle default value
@@ -1028,10 +999,6 @@ func (c *Converter) convertNestedPropertiesWithVisited(schema *openapi3.Schema, 
 
 			if len(propRef.Value.Enum) > 0 {
 				propSchema["enum"] = propRef.Value.Enum
-			}
-
-			if propRef.Value.Nullable {
-				propSchema["nullable"] = true
 			}
 
 			propSchema["type"] = propRef.Value.Type

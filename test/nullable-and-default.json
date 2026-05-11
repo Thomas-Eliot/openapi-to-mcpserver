@@ -1,0 +1,153 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Order Service",
+    "version": "1.0.0"
+  },
+  "servers": [
+    { "url": "https://api.example.com/v1" }
+  ],
+  "paths": {
+    "/orders": {
+      "get": {
+        "operationId": "listOrders",
+        "summary": "List orders with filters",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Filter by order status",
+            "schema": {
+              "type": "string",
+              "enum": ["pending", "paid", "shipped", "completed", "cancelled"],
+              "default": "pending"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number",
+            "schema": { "type": "integer", "default": 1 }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Items per page",
+            "schema": { "type": "integer", "default": 20 }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "description": "Sort field, null means default server sorting",
+            "schema": { "type": "string", "nullable": true }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": { "type": "integer" },
+                    "orders": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Order" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createOrder",
+        "summary": "Create a new order",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["productId", "quantity"],
+                "properties": {
+                  "productId": {
+                    "type": "string",
+                    "description": "Product ID"
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "description": "Order quantity",
+                    "default": 1
+                  },
+                  "couponCode": {
+                    "type": "string",
+                    "description": "Coupon code, null if not used",
+                    "nullable": true
+                  },
+                  "note": {
+                    "type": "string",
+                    "description": "Order note",
+                    "nullable": true,
+                    "default": ""
+                  },
+                  "shippingMethod": {
+                    "type": "string",
+                    "description": "Shipping method",
+                    "enum": ["standard", "express", "overnight"],
+                    "default": "standard"
+                  },
+                  "giftWrap": {
+                    "type": "boolean",
+                    "description": "Whether to gift wrap",
+                    "default": false
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "description": "Extra metadata, null if none",
+                    "nullable": true,
+                    "properties": {
+                      "source": { "type": "string", "default": "web" },
+                      "campaign": { "type": "string", "nullable": true }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Order" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Order": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "productId": { "type": "string" },
+          "quantity": { "type": "integer" },
+          "status": { "type": "string" },
+          "couponCode": { "type": "string", "nullable": true },
+          "note": { "type": "string", "nullable": true },
+          "shippingMethod": { "type": "string" },
+          "giftWrap": { "type": "boolean" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "shippedAt": { "type": "string", "format": "date-time", "nullable": true }
+        }
+      }
+    }
+  }
+}
